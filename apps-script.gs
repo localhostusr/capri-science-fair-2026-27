@@ -95,7 +95,8 @@ function doPost(e) {
             data.language || 'en',
             'pending',
             data.hasSafetyConsiderations || 'no',   // R: Special materials?
-            data.safetyDetails || ''                // S: Special materials details
+            data.safetyDetails || '',               // S: Special materials details
+            memberNames(data.groupMembers)          // T: Group members, readable
         ]);
 
         // Confirmation email DISABLED to avoid exposing admin's personal email
@@ -195,37 +196,33 @@ function getStats() {
         updatedAt: new Date().toISOString()
     };
 
+    // Each child counts once, even if listed on two projects or as both lead and member
+    const seen = {};
+    function countStudent(name, grade) {
+        const key = normName(name);
+        if (key && seen[key]) return;
+        if (key) seen[key] = true;
+        stats.students++;
+        stats.byGrade[grade] = (stats.byGrade[grade] || 0) + 1;
+    }
+
     data.forEach(row => {
         const grade = String(row[2] || 'Unknown');
         const isGroup = String(row[4] || '').toLowerCase() === 'yes';
-        const groupMembersJson = row[5];
         const category = String(row[8] || 'uncategorized');
         const needsBoard = String(row[12] || '').toLowerCase() === 'yes';
         const needsPower = String(row[13] || '').toLowerCase() === 'yes';
         const language = String(row[15] || 'en').toLowerCase();
+        const members = isGroup ? parseMembers(row[5]) : [];
 
         stats.total++;
-        stats.students++; // the lead student
-        stats.byGrade[grade] = (stats.byGrade[grade] || 0) + 1;
+        // A lead entered as "Ava and Isabella" is just the listed members, not one more child
+        if (!leadIsMembers(row[1], members)) countStudent(row[1], grade);
+        members.forEach(m => countStudent(m.studentName, String(m.grade || grade)));
         stats.byCategory[category] = (stats.byCategory[category] || 0) + 1;
 
         if (isGroup) {
             stats.groupCount++;
-            // Count additional group members
-            if (groupMembersJson) {
-                try {
-                    const members = JSON.parse(groupMembersJson);
-                    if (Array.isArray(members)) {
-                        stats.students += members.length;
-                        members.forEach(m => {
-                            if (m && m.grade) {
-                                const g = String(m.grade);
-                                stats.byGrade[g] = (stats.byGrade[g] || 0) + 1;
-                            }
-                        });
-                    }
-                } catch (e) { /* ignore parse errors */ }
-            }
         } else {
             stats.individualCount++;
         }
@@ -302,10 +299,14 @@ function getOrganizerStats() {
         const visits = visitsSheet.getRange(2, 1, vLast - 1, 4).getValues();
         const firstSeen = {}; // sid -> earliest timestamp
         const firstSource = {}; // sid -> source of that earliest visit
+        // Families only: browsers that opened the organizer page are the team, and "none"
+        // (storage blocked) can't be told apart, so neither counts as a visitor
+        const team = {};
+        visits.forEach(row => { if (row[2] === 'organizer') team[String(row[1])] = true; });
         visits.forEach(row => {
             const ts = row[0];
             const sid = String(row[1] || '');
-            if (!sid) return;
+            if (!sid || sid === 'none' || team[sid]) return;
             const d = (ts instanceof Date) ? ts : new Date(ts);
             if (isNaN(d.getTime())) return;
             if (!firstSeen[sid] || d < firstSeen[sid]) {
@@ -547,6 +548,67 @@ function installPurgeTrigger() {
         .filter(t => t.getHandlerFunction() === 'purgeAfterFair')
         .forEach(t => ScriptApp.deleteTrigger(t));
     ScriptApp.newTrigger('purgeAfterFair').timeBased().everyDays(1).atHour(6).create();
+}
+
+// ===== Group members =====
+function parseMembers(json) {
+    try {
+        const list = JSON.parse(json || '[]');
+        return Array.isArray(list) ? list.filter(m => m && m.studentName) : [];
+    } catch (e) { return []; }
+}
+
+function normName(name) {
+    return String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+// True when every part of a lead name like "Ava and Isabella" is a member's first name
+function leadIsMembers(lead, members) {
+    const parts = normName(lead).split(/\s*(?:,|&|\band\b|\by\b)\s*/).filter(Boolean);
+    if (parts.length < 2) return false;
+    const firsts = members.map(m => normName(m.studentName).split(' ')[0]);
+    return parts.every(p => firsts.indexOf(p) !== -1);
+}
+
+// Column T: "Vivian Castille (grade 2), Chloe Campbell (grade 2)"
+function memberNames(json) {
+    const s = parseMembers(json)
+        .map(m => String(m.studentName).trim() + (m.grade ? ' (grade ' + m.grade + ')' : ''))
+        .join(', ');
+    return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+// ONE-TIME (2026-11-12): run once from the editor. Adds the readable group-members column T
+// for existing rows and gives 7 blank/"other" sign-ups their matching category.
+// Safe to run again: it only fills T and only changes categories that are still blank or "other".
+function cleanupOnce() {
+    const sheet = getSheet();
+    const last = sheet.getLastRow();
+    sheet.getRange(1, 20).setValue('Group Members (names)').setFontWeight('bold');
+    if (last < 2) return;
+    const rows = sheet.getRange(2, 1, last - 1, 9).getValues();
+    sheet.getRange(2, 20, last - 1, 1).setValues(rows.map(r => [memberNames(r[5])]));
+
+    const fixes = [
+        ['Dakota white',      'Growing Gummy Bears',                            'food'],
+        ['Sloane hargrave',   'Growing gummy bears',                            'food'],
+        ['Jaxon Cooper',      'Which Candy Creates the Highest Explosion',      'food'],
+        ['Ariela Nudel',      'Rainbow Swirl Milk',                             'food'],
+        ['Finn mccue',        'Homemade desalination (remove salt from water)', 'nature'],
+        ['Ada Spoor',         'Mud to Magic Water Filter',                      'nature'],
+        ['Sloane Valenzuela', 'Color absorption to white flower',               'nature']
+    ];
+    let changed = 0;
+    rows.forEach((r, i) => {
+        const cat = String(r[8]).trim().toLowerCase();
+        fixes.forEach(([name, title, newCat]) => {
+            if (String(r[1]).trim() === name && String(r[6]).trim() === title && (cat === '' || cat === 'other')) {
+                sheet.getRange(i + 2, 9).setValue(newCat);
+                changed++;
+            }
+        });
+    });
+    Logger.log('Group names filled for ' + (last - 1) + ' rows; categories changed: ' + changed + ' of 7');
 }
 
 // ===== Helpers =====

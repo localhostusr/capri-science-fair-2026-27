@@ -1,2 +1,5 @@
 .DS_Store
 review/
+
+# Claude Code per-machine permission approvals (can hold typed secrets)
+.claude/settings.local.json
