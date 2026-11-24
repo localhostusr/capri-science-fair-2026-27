@@ -1,5 +1,38 @@
 # Capri Science Fair 2027, project notes
 
+## HIBERNATED (2026.11.24). Wake on Tue 2027.09.07
+
+The 2026-27 fair ran Thu Nov 19, 2026. Sign-ups closed Nov 12 at 23:55: 35 projects and 51 students at close (Kris counted 39 projects and 61 students on Nov 13). Restore point: tag `v2026.11.24-hibernate`.
+
+**What is still running, on purpose:**
+- **The live site.** It stays up because the printed QR codes point to it. It shows the closed state.
+- **The web app (Version 15).** It serves stats and logs visits. `doPost` rejects every sign-up after `DEADLINE`, so the "Science Fair Update: N sign-ups!" emails cannot fire any more.
+- **The daily `purgeAfterFair` trigger.** On Sat 2026.12.19 it clears the Sign-Ups 2026-27 and Visits tabs (headers stay) and then deletes itself. This keeps the promise to families that data is deleted within 30 days. Do not disable it.
+- **No cron, launchd, Claude cron or claude.ai routine** exists for this project.
+
+**Checkpoints before waking:**
+- **Fri 2026.12.04:** Kris has the K–3 (34) and 4–6 (17) list for the Dec 11 assembly recognition. A draft to Kris is in Chris's Gmail.
+- **Mon 2026.12.21:** confirm the purge ran. Both tabs should show only headers, and the script should have no triggers.
+
+**Closed:**
+- prizes (Anna: 28 raffle prizes; Kris: 72 mini cubes)
+- Anna's share request (she is a commenter)
+- parent emails to Kris
+- the Sunscreen Shield board kit (sent)
+
+**Waking for 2027-28:**
+1. Get the fair date, deadline and team from the PTA (coordinator, NOTIFY_EMAILS).
+2. Reuse the same sheet, script project and deployment ID. Update `DEADLINE`, `PURGE_ON` and `NOTIFY_EMAILS` in apps-script.gs, and `CONFIG.DEADLINE` in script.js. Then run the year sweep below.
+3. In Apps Script, go to Manage Deployments → pencil → New version. Then run `installPurgeTrigger()`.
+4. Branch, test, merge. Never rename the repo, because of the QR code.
+
+**Lessons from Chris's Nov 13 recap:**
+- Send a reminder every week the form is open. Sign-ups followed the reminders.
+- Visit classrooms in every grade, especially 4–6.
+- No family picked Spanish. Ask Spanish-speaking families what would help.
+
+Archive notes are in the Drive folder `capri science fair archive 2026-27`.
+
 **Status (2026.10.05).** This is the 2026-27 school-year fair: **Thu Nov 19, 2026, 5–7 PM, MPR**, theme "Science in Life!", grades K–6. Key dates (changed by Kris on 2026.10.05): **first approval Thu Oct 22, final approval and sign-up close Thu Nov 12 at 23:55**. Fair night: 3–5 set-up, 5–7 fair with SD Lab Rats demos out front, 6:30–7 Lab Rats show **in the MPR**, 7–7:30 teardown. Coordinator: Kris Thomson (krisdthomson@gmail.com). The STEM teacher (spelled Alisa, Aliza, Alyssa, and "Ms. Holmes" in Kris's emails and packet) will review projects; Kris confirmed on 2026.10.13: she is Aliza Holmes (Aliza.Holmes@eusd.net), listed next to Kris on the site, guide, posters and flyers. AnnaRose (PTA president) handles school-wide communication. Repo `localhostusr/capri-science-fair-2026-27`, live at https://localhostusr.github.io/capri-science-fair-2026-27/. The QR code (`qr-code.png`) encodes that URL, so never rename the repo. Posters (EN/ES, letter and 11x17) are in `posters/` (HTML source, rendered with headless Chrome; `?size=tabloid` gives 11x17). Take-home flyers (2026.10.16, redone the same day as "basic facts + big picture": flask hero, 6 fact cards, QR band; full color, letter, EN/ES plus a 2-sided EN/ES PDF for kids' folders, made after Tracy's Oct 16 email) are in `flyers/` (HTML source + `flyer.css`, rendered with headless Chrome; draft until Kris approves). Kris's packet is in `packet/` in EN and ES (2026.10.20): Kris's Oct 13 version, typos fixed by Chris, Spanish by Arturo + Kim, registration QR code and link at Kris's three ***** spots. The site's packet links switch to the ES PDF in Spanish (`data-en-href`/`data-es-href`). Chris chose to **reuse the 2026 sheet** (same ID `1MdSP6gH…`, renamed "Capri Science Fair 2026-27 — Sign-Ups", 2026 rows deleted on 2026.09.30, tab renamed "Sign-Ups 2026-27"; Summary formulas follow the tab name). **Backend live since 2026.09.30:** the 2026 Apps Script project ("Capri Science Fair 2026", ID `1gjva6nX…`) is on Version 15 (2026.11.12: each student counted once across duplicates and "Ava and Isabella"-style leads, readable group names in sign-up column T, visitor count excludes browsers that opened the organizer page; `cleanupOnce()` was run once. Version 14, 2026.10.20: visit sources in Visits column D, and visit pings use `vid`; Version 12, deployed 2026.10.09: saves special-materials answers to columns R/S, formula guard verified live; Version 11 set the Nov 12 23:55 PT deadline and added Kris to NOTIFY_EMAILS). Deployment `AKfycbwRAR60DTotOBdDuemXk3xDd8nd05sr6XYBIvPyojZQS0gYKQaMPZeiz0P3s0vS0y4` is wired into script.js, dashboard, inspiration, and organizer, and `BACKEND_LIVE: true`. The older `AKfycbyajxk_…` URL returns 404, so don't use it. A test sign-up worked end to end and the test row was deleted. Older versions of the sheet (in version history) still hold 2026 data. Schedule details and the poster owner are waiting on Kris.
 
 ## Safe-change workflow (live site, no staging)
