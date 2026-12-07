@@ -533,7 +533,7 @@ const PURGE_ON = new Date('2026-12-19T06:00:00');
 function purgeAfterFair() {
     if (new Date() < PURGE_ON) return;  // never before the promised date
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    ['Sign-Ups 2026-27', 'Visits'].forEach(name => {
+    ['Sign-Ups 2026-27', 'Withdrawn', 'Visits'].forEach(name => {
         const sh = ss.getSheetByName(name);
         if (sh && sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);  // keep the header row
     });
