@@ -7,11 +7,10 @@ The 2026-27 fair ran Thu Nov 19, 2026. Sign-ups closed Nov 12 at 23:55: 35 proje
 **What is still running, on purpose:**
 - **The live site.** It stays up because the printed QR codes point to it. It shows the closed state.
 - **The web app (Version 15).** It serves stats and logs visits. `doPost` rejects every sign-up after `DEADLINE`, so the "Science Fair Update: N sign-ups!" emails cannot fire any more.
-- **The daily `purgeAfterFair` trigger.** On Sat 2026.12.19 it clears the Sign-Ups 2026-27 and Visits tabs (headers stay) and then deletes itself. This keeps the promise to families that data is deleted within 30 days. Do not disable it.
+- **The daily `purgeAfterFair` trigger.** On Sat 2026.12.19 it clears the Sign-Ups 2026-27, Withdrawn and Visits tabs (headers stay) and then deletes itself. The Withdrawn tab was added 2026.12.07, saved in the editor; triggers run the saved code. This keeps the promise to families that data is deleted within 30 days. Do not disable it.
 - **No cron, launchd, Claude cron or claude.ai routine** exists for this project.
 
 **Checkpoints before waking:**
-- **Fri 2026.12.04:** Kris has the K–3 (34) and 4–6 (17) list for the Dec 11 assembly recognition. A draft to Kris is in Chris's Gmail.
 - **Mon 2026.12.21:** confirm the purge ran. Both tabs should show only headers, and the script should have no triggers.
 
 **Closed:**
@@ -19,6 +18,10 @@ The 2026-27 fair ran Thu Nov 19, 2026. Sign-ups closed Nov 12 at 23:55: 35 proje
 - Anna's share request (she is a commenter)
 - parent emails to Kris
 - the Sunscreen Shield board kit (sent)
+- the Kris wrap-up email: dropped 2026.12.07 (Chris: react if Kris asks)
+- old 2026 roster .xlsx files: moved to Trash 2026.12.07
+- anonymous results kept (no names, contacts, teacher or free text): "Capri Science Fair 2026-27 - Results (no personal info)" in the archive folder
+- after the purge, the sheet's version history is the only place full sign-ups remain (Chris approved 2026.12.07)
 
 **Waking for 2027-28:**
 1. Get the fair date, deadline and team from the PTA (coordinator, NOTIFY_EMAILS).
