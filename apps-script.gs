@@ -167,8 +167,25 @@ function jsonOut(obj) {
         .setMimeType(ContentService.MimeType.JSON);
 }
 
+// ===== Frozen final stats (2026.12.07) =====
+// Sign-ups are closed, and the Dec 19 purge empties the sheet. freezeStats() saves the final
+// totals (counts only, no names) so the site keeps showing them until the next fair.
+// To go live again next year: run unfreezeStats() once.
+function freezeStats() {
+    PropertiesService.getScriptProperties().setProperty('FINAL_STATS', JSON.stringify(computeStats()));
+}
+function unfreezeStats() {
+    PropertiesService.getScriptProperties().deleteProperty('FINAL_STATS');
+}
+
 // ===== Aggregated Stats (no PII) =====
 function getStats() {
+    const frozen = PropertiesService.getScriptProperties().getProperty('FINAL_STATS');
+    if (frozen) return Object.assign(JSON.parse(frozen), { final: true });
+    return computeStats();
+}
+
+function computeStats() {
     const sheet = getSheet();
     const lastRow = sheet.getLastRow();
     if (lastRow < 2) {
@@ -532,6 +549,7 @@ const PURGE_ON = new Date('2026-12-19T06:00:00');
 
 function purgeAfterFair() {
     if (new Date() < PURGE_ON) return;  // never before the promised date
+    if (!PropertiesService.getScriptProperties().getProperty('FINAL_STATS')) freezeStats();  // keep the totals on the site
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     ['Sign-Ups 2026-27', 'Withdrawn', 'Visits'].forEach(name => {
         const sh = ss.getSheetByName(name);

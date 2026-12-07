@@ -6,7 +6,7 @@ The 2026-27 fair ran Thu Nov 19, 2026. Sign-ups closed Nov 12 at 23:55: 35 proje
 
 **What is still running, on purpose:**
 - **The live site.** It stays up because the printed QR codes point to it. It shows the closed state.
-- **The web app (Version 15).** It serves stats and logs visits. `doPost` rejects every sign-up after `DEADLINE`, so the "Science Fair Update: N sign-ups!" emails cannot fire any more.
+- **The web app (Version 16, 2026.12.07).** It serves **frozen final stats** (`freezeStats()` saved today's totals, counts only, in Script Properties `FINAL_STATS`; responses carry `"final": true`), so the site keeps showing 38 sign-ups / 56 students after the purge. It still logs visits. `doPost` rejects every sign-up after `DEADLINE`, so the "Science Fair Update: N sign-ups!" emails cannot fire any more.
 - **The daily `purgeAfterFair` trigger.** On Sat 2026.12.19 it clears the Sign-Ups 2026-27, Withdrawn and Visits tabs (headers stay) and then deletes itself. The Withdrawn tab was added 2026.12.07, saved in the editor; triggers run the saved code. This keeps the promise to families that data is deleted within 30 days. Do not disable it.
 - **No cron, launchd, Claude cron or claude.ai routine** exists for this project.
 
@@ -21,11 +21,11 @@ The 2026-27 fair ran Thu Nov 19, 2026. Sign-ups closed Nov 12 at 23:55: 35 proje
 - the Kris wrap-up email: dropped 2026.12.07 (Chris: react if Kris asks)
 - old 2026 roster .xlsx files: moved to Trash 2026.12.07
 - anonymous results kept (no names, contacts, teacher or free text): "Capri Science Fair 2026-27 - Results (no personal info)" in the archive folder
-- after the purge, the sheet's version history is the only place full sign-ups remain (Chris approved 2026.12.07)
+- after the purge, full sign-ups remain only in the sheet's version history and in Observatory backup copies made before 2026.12.07 (Chris approved 2026.12.07)
 
 **Waking for 2027-28:**
 1. Get the fair date, deadline and team from the PTA (coordinator, NOTIFY_EMAILS).
-2. Reuse the same sheet, script project and deployment ID. Update `DEADLINE`, `PURGE_ON` and `NOTIFY_EMAILS` in apps-script.gs, and `CONFIG.DEADLINE` in script.js. Then run the year sweep below.
+2. Run `unfreezeStats()` once so the site shows live counts again. The sign-up sheet now lives in My Drive › "Capri Science Fair - live sign-up sheet (not backed up)" (moved out of 10. Kids on 2026.12.07 so the Observatory backup stops copying kids' data). Reuse the same sheet, script project and deployment ID. Update `DEADLINE`, `PURGE_ON` and `NOTIFY_EMAILS` in apps-script.gs, and `CONFIG.DEADLINE` in script.js. Then run the year sweep below.
 3. In Apps Script, go to Manage Deployments → pencil → New version. Then run `installPurgeTrigger()`.
 4. Branch, test, merge. Never rename the repo, because of the QR code.
 
