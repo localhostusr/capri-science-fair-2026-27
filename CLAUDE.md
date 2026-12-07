@@ -1,17 +1,16 @@
 # Capri Science Fair 2027, project notes
 
-## HIBERNATED (2026.11.24). Wake on Tue 2027.09.07
+## HIBERNATED (2026.11.24, purge done 2026.12.07). React mode until Tue 2027.09.07
 
 The 2026-27 fair ran Thu Nov 19, 2026. Sign-ups closed Nov 12 at 23:55: 35 projects and 51 students at close (Kris counted 39 projects and 61 students on Nov 13). Restore point: tag `v2026.11.24-hibernate`.
 
 **What is still running, on purpose:**
 - **The live site.** It stays up because the printed QR codes point to it. It shows the closed state.
 - **The web app (Version 16, 2026.12.07).** It serves **frozen final stats** (`freezeStats()` saved today's totals, counts only, in Script Properties `FINAL_STATS`; responses carry `"final": true`), so the site keeps showing 38 sign-ups / 56 students after the purge. It still logs visits. `doPost` rejects every sign-up after `DEADLINE`, so the "Science Fair Update: N sign-ups!" emails cannot fire any more.
-- **The daily `purgeAfterFair` trigger.** On Sat 2026.12.19 it clears the Sign-Ups 2026-27, Withdrawn and Visits tabs (headers stay) and then deletes itself. The Withdrawn tab was added 2026.12.07, saved in the editor; triggers run the saved code. This keeps the promise to families that data is deleted within 30 days. Do not disable it.
+- **Purge: DONE 2026.12.07** (moved up from Dec 19 by Chris). Sign-Ups, Withdrawn and Visits tabs are headers only; the trigger removed itself. New site visits still add anonymous rows to Visits. Next year: set a new `PURGE_ON` and run `installPurgeTrigger()`.
 - **No cron, launchd, Claude cron or claude.ai routine** exists for this project.
 
-**Checkpoints before waking:**
-- **Mon 2026.12.21:** confirm the purge ran. Both tabs should show only headers, and the script should have no triggers.
+**React mode:** nothing scheduled. Respond only if someone (Kris, PTA) asks.
 
 **Closed:**
 - prizes (Anna: 28 raffle prizes; Kris: 72 mini cubes)

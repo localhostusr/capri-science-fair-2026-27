@@ -545,7 +545,7 @@ function cleanSignup(raw) {
 // Fair: Thu Nov 19, 2026. Purge on/after Dec 19, 2026.
 // ONE-TIME SETUP (Chris): in the Apps Script editor, pick installPurgeTrigger in the function
 // dropdown and click Run. It adds a daily check that clears the data once that date arrives.
-const PURGE_ON = new Date('2026-12-19T06:00:00');
+const PURGE_ON = new Date('2026-12-07T00:00:00');  // moved up from Dec 19 by Chris, 2026.12.07
 
 function purgeAfterFair() {
     if (new Date() < PURGE_ON) return;  // never before the promised date
